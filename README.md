@@ -29,7 +29,7 @@ Everything below was checked by running it. The folders in this repo hold the ru
 
 ## 1. Why is it called JavaScript?
 
-**HTML** was designed to carry documents across the internet: headings, paragraphs, links, images. It describes structure, and it has no logic in it at all, which was fine while a page was a document and nothing more.
+**HTML** stands for **HyperText Markup Language**: _hypertext_ because one document can link to another, _markup_ because you wrap plain text in tags that say what each part is, and _language_ because it has a grammar. It was built to carry documents across the internet, and it contains no logic at all, which was fine while a page was a document and nothing more.
 
 Then pages wanted to move. Netscape wanted a language for the browser, to make the web **interactive**, and they wanted it small: something a designer could drop into a page to check a form or swap an image, not a general-purpose application language. They gave the job to an employee named **Brendan Eich**, and he wrote it in **ten days**.
 
@@ -43,7 +43,7 @@ Two of those kept-for-compatibility quirks you can check right now:
 
 ```js
 console.log(typeof null); // 'object' - null is not an object, but it was, once
-console.log(0.1 + 0.2);   // 0.30000000000000004 - IEEE 754 floating point, not a JS bug
+console.log(0.1 + 0.2); // 0.30000000000000004 - IEEE 754 floating point, not a JS bug
 ```
 
 **Source:** [MDN — JavaScript execution model](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model)
@@ -71,7 +71,7 @@ That is what "high-level" buys you: you stop writing for one processor and start
 
 ```js
 // No allocation calls, no free(), no register names.
-const titles = ['Alien', 'Arrival'].map(t => t.toUpperCase());
+const titles = ["Alien", "Arrival"].map((t) => t.toUpperCase());
 console.log(titles); // [ 'ALIEN', 'ARRIVAL' ]
 ```
 
@@ -95,12 +95,12 @@ The word **oriented** is the point of the shift: you stop asking "which command 
 
 Those four pillars are usually taught as four equal columns. They are not equal, and treating them as equal is why people can recite them and still not see them in their own code.
 
-| Pillar | What it means | Where you meet it |
-| --- | --- | --- |
-| **Encapsulation** | state and the methods that change it live together, and the inside is not reachable from outside | component props vs internal state, a hook, a module |
-| **Abstraction** | you see what it does, not how it does it | a function signature, a component's props |
-| **Inheritance** | reuse the behaviour of a parent | `class Dog extends Animal`, `extends Error` |
-| **Polymorphism** | the same call, different behaviour per object | `.map(fn)`, anything with a `toString`, components that take the same props |
+| Pillar            | What it means                                                                                    | Where you meet it                                                           |
+| ----------------- | ------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------- |
+| **Encapsulation** | state and the methods that change it live together, and the inside is not reachable from outside | component props vs internal state, a hook, a module                         |
+| **Abstraction**   | you see what it does, not how it does it                                                         | a function signature, a component's props                                   |
+| **Inheritance**   | reuse the behaviour of a parent                                                                  | `class Dog extends Animal`, `extends Error`                                 |
+| **Polymorphism**  | the same call, different behaviour per object                                                    | `.map(fn)`, anything with a `toString`, components that take the same props |
 
 **Encapsulation is the one that matters most in front-end code**, and the reason is not philosophical: every unit you write is a boundary.
 
@@ -121,11 +121,15 @@ The same account, written four ways. All four run. The differences are where pri
 
 ```js
 function createAccount(owner) {
-  let balance = 0;                        // unreachable from outside
+  let balance = 0; // unreachable from outside
   return {
     owner,
-    deposit(n) { return (balance += n); },
-    get balance() { return balance; }
+    deposit(n) {
+      return (balance += n);
+    },
+    get balance() {
+      return balance;
+    },
   };
 }
 ```
@@ -137,9 +141,11 @@ No `new`, no `this`, no `instanceof`. Composes easily, because a factory returns
 ```js
 function Account(owner) {
   this.owner = owner;
-  this._balance = 0;                      // a naming convention, nothing more
+  this._balance = 0; // a naming convention, nothing more
 }
-Account.prototype.deposit = function (n) { return (this._balance += n); };
+Account.prototype.deposit = function (n) {
+  return (this._balance += n);
+};
 ```
 
 `instanceof` works. Privacy does not: `_balance` is an ordinary property, and anything can write it.
@@ -148,10 +154,16 @@ Account.prototype.deposit = function (n) { return (this._balance += n); };
 
 ```js
 class BankAccount {
-  #balance = 0;                           // actually private
-  constructor(owner) { this.owner = owner; }
-  deposit(n) { return (this.#balance += n); }
-  get balance() { return this.#balance; }
+  #balance = 0; // actually private
+  constructor(owner) {
+    this.owner = owner;
+  }
+  deposit(n) {
+    return (this.#balance += n);
+  }
+  get balance() {
+    return this.#balance;
+  }
 }
 ```
 
@@ -160,7 +172,9 @@ class BankAccount {
 The `#` field is the real addition, and it is enforced by the **parser**, not at runtime. Writing it from outside the class does not throw while running, it refuses to compile:
 
 ```js
-class BankAccount { #balance = 0; }
+class BankAccount {
+  #balance = 0;
+}
 const a = new BankAccount();
 console.log(a.#balance);
 // SyntaxError: Private field '#balance' must be declared in an enclosing class
@@ -170,8 +184,12 @@ console.log(a.#balance);
 
 ```js
 const accountProto = {
-  deposit(n) { return (this._balance += n); },
-  get balance() { return this._balance; }
+  deposit(n) {
+    return (this._balance += n);
+  },
+  get balance() {
+    return this._balance;
+  },
 };
 const a = Object.create(accountProto);
 a._balance = 0;
@@ -194,13 +212,17 @@ And name the pattern properly. A factory that keeps state is not just a factory:
 ```js
 class HttpError extends Error {
   #status;
-  static fromResponse(message, status) { return new HttpError(message, status); }
+  static fromResponse(message, status) {
+    return new HttpError(message, status);
+  }
   constructor(message, status) {
-    super(message);                       // must run before this
-    this.name = 'HttpError';
+    super(message); // must run before this
+    this.name = "HttpError";
     this.#status = status;
   }
-  get status() { return this.#status; }
+  get status() {
+    return this.#status;
+  }
 }
 ```
 
@@ -230,26 +252,30 @@ Inheritance exists so you do not write the same code twice. There are two ways t
 
 ```js
 class Animal {
-  constructor(name) { this.name = name; }
-  speak() { return this.name + ' speaks'; }
+  constructor(name) {
+    this.name = name;
+  }
+  speak() {
+    return this.name + " speaks";
+  }
 }
 class Dog extends Animal {}
 
-const dog = new Dog('rex');
-console.log(dog.speak());                    // 'rex speaks'
-console.log(Object.keys(dog));               // [ 'name' ] - the method was never copied
-console.log(Object.hasOwn(dog, 'speak'));    // false - it lives on the chain
+const dog = new Dog("rex");
+console.log(dog.speak()); // 'rex speaks'
+console.log(Object.keys(dog)); // [ 'name' ] - the method was never copied
+console.log(Object.hasOwn(dog, "speak")); // false - it lives on the chain
 ```
 
 And the part that only prototypes can do:
 
 ```js
 function Proto() {}
-Proto.prototype.hello = () => 'hello';
+Proto.prototype.hello = () => "hello";
 const a = new Proto();
-console.log(a.hello());            // 'hello'
-Proto.prototype.hello = () => 'changed';
-console.log(a.hello());            // 'changed' - the link is live, not a copy
+console.log(a.hello()); // 'hello'
+Proto.prototype.hello = () => "changed";
+console.log(a.hello()); // 'changed' - the link is live, not a copy
 ```
 
 **Source:** [MDN — Inheritance and the prototype chain](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Inheritance_and_the_prototype_chain)
@@ -261,20 +287,28 @@ console.log(a.hello());            // 'changed' - the link is live, not a copy
 A **paradigm** is the style you use to write logic. JavaScript does not force one: imperative, functional and object-oriented code all work in the same file.
 
 ```js
-const movies = [{ title: 'Alien', rating: 8.5 }, { title: 'Arrival', rating: 7.9 }];
+const movies = [
+  { title: "Alien", rating: 8.5 },
+  { title: "Arrival", rating: 7.9 },
+];
 
 // imperative: say how, step by step
 const titles = [];
 for (let i = 0; i < movies.length; i++) titles.push(movies[i].title);
 
 // functional: say what, with pure transformations
-const titles2 = movies.map(m => m.title);
+const titles2 = movies.map((m) => m.title);
 
 // object-oriented: say who
 class Watchlist {
   #items = [];
-  add(movie) { this.#items.push(movie); return this; }
-  titles() { return this.#items.map(m => m.title); }
+  add(movie) {
+    this.#items.push(movie);
+    return this;
+  }
+  titles() {
+    return this.#items.map((m) => m.title);
+  }
 }
 
 console.log(titles, titles2, new Watchlist().add(movies[0]).titles());
@@ -304,13 +338,15 @@ The pipeline:
 5. **Deoptimise** when the assumption breaks: if a function was optimised for strings and starts receiving numbers, the engine throws that version away and falls back to bytecode.
 
 ```js
-function add(a, b) { return a + b; }
+function add(a, b) {
+  return a + b;
+}
 
 // warm up with numbers: this is what the optimiser specialises on
 for (let i = 0; i < 1e6; i++) add(1, 2);
 
 // then break the assumption: the optimised version is discarded
-console.log(add('1', '2')); // '12'
+console.log(add("1", "2")); // '12'
 ```
 
 You can watch that happen: `node --trace-opt --trace-deopt yourfile.js`.
@@ -329,13 +365,13 @@ You can watch that happen: `node --trace-opt --trace-deopt yourfile.js`.
 ```js
 let value = 1;
 console.log(typeof value); // 'number'
-value = 'one';
+value = "one";
 console.log(typeof value); // 'string' - same variable, new type
 
-console.log(1 + '1');   // '11'  - the operator chose string concatenation
-console.log('1' - 1);   // 0     - the operator chose numeric subtraction
-console.log(0 == '');   // true  - coercion
-console.log(0 === '');  // false - no coercion
+console.log(1 + "1"); // '11'  - the operator chose string concatenation
+console.log("1" - 1); // 0     - the operator chose numeric subtraction
+console.log(0 == ""); // true  - coercion
+console.log(0 === ""); // false - no coercion
 ```
 
 Python is dynamic and strongly typed, which is the clearest proof that the two properties are independent.
@@ -351,11 +387,11 @@ One call stack, one thing at a time. A function that runs does not share the CPU
 The consequence is real: a long synchronous task blocks everything, including timers and input.
 
 ```js
-setTimeout(() => console.log('timer fired'), 0);
+setTimeout(() => console.log("timer fired"), 0);
 
 const start = Date.now();
-while (Date.now() - start < 200) {}   // 200ms of pure CPU, nothing else runs
-console.log('busy loop finished after', Date.now() - start, 'ms');
+while (Date.now() - start < 200) {} // 200ms of pure CPU, nothing else runs
+console.log("busy loop finished after", Date.now() - start, "ms");
 
 // output order: the loop finishes first, then 'timer fired'
 ```
@@ -375,8 +411,8 @@ Memory has a lifecycle: **allocate**, **use**, **release**. In a high-level lang
 - Anything reachable from a global is never collected. A global keeps its object alive until the tab closes.
 
 ```js
-let temp = { big: 'data' };  // reachable
-temp = null;                 // now unreachable: the GC may reclaim it
+let temp = { big: "data" }; // reachable
+temp = null; // now unreachable: the GC may reclaim it
 ```
 
 **Source:** [MDN — Memory management](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Memory_management)
@@ -388,16 +424,16 @@ temp = null;                 // now unreachable: the GC may reclaim it
 Functions are values. They are objects, with one extra ability: they can be called.
 
 ```js
-const double = n => n * 2;
+const double = (n) => n * 2;
 
-const apply = (fn, value) => fn(value);        // passed as an argument
-console.log(apply(double, 21));                // 42
+const apply = (fn, value) => fn(value); // passed as an argument
+console.log(apply(double, 21)); // 42
 
-const makeAdder = a => b => a + b;             // returned from a function
-console.log(makeAdder(2)(3));                  // 5
+const makeAdder = (a) => (b) => a + b; // returned from a function
+console.log(makeAdder(2)(3)); // 5
 
-const table = { double };                      // stored in an object
-console.log(table.double(4));                  // 8
+const table = { double }; // stored in an object
+console.log(table.double(4)); // 8
 ```
 
 This is the property that makes callbacks, closures, hooks and event handlers possible.
@@ -455,15 +491,15 @@ const o2 = o1;
 o2.n = 2;
 console.log(o1.n); // 2 - both names point at the same object
 
-console.log({} === {});  // false - equality compares the reference
-console.log(o1 === o2);  // true
+console.log({} === {}); // false - equality compares the reference
+console.log(o1 === o2); // true
 ```
 
 Where does `push` come from, if an array is just an object? From the prototype chain: `Array.prototype` is itself an object, and every array is linked to it.
 
 ```js
 const arr = [1, 2, 3];
-console.log(typeof arr.map);                    // 'function'
+console.log(typeof arr.map); // 'function'
 console.log(Object.getPrototypeOf(arr) === Array.prototype); // true
 ```
 
@@ -474,9 +510,15 @@ The heap stores the object; the stack stores a **reference** to it. That referen
 JavaScript is **always pass by value**. What gets copied is the value of the variable. For an object, that value is the reference, so the copy points at the same object. The correct name for this is **call by sharing**.
 
 ```js
-function bump(n) { n = n + 1; }          // a primitive: the copy is changed, not the caller's variable
-function mutate(obj) { obj.n = 99; }     // an object: the reference is copied, the object is shared
-function reassign(obj) { obj = { n: 0 }; } // reassigning the parameter does not touch the caller
+function bump(n) {
+  n = n + 1;
+} // a primitive: the copy is changed, not the caller's variable
+function mutate(obj) {
+  obj.n = 99;
+} // an object: the reference is copied, the object is shared
+function reassign(obj) {
+  obj = { n: 0 };
+} // reassigning the parameter does not touch the caller
 
 let x = 1;
 bump(x);
@@ -519,13 +561,19 @@ console.log(a); // undefined - the name exists, the value does not yet
 var a = 1;
 
 console.log(greet()); // 'hi' - a function declaration is hoisted whole
-function greet() { return 'hi'; }
+function greet() {
+  return "hi";
+}
 ```
 
 `let` and `const` are hoisted too, but they are left **uninitialised**. Reading them before the declaration line throws `ReferenceError`, and that window has a name: the **Temporal Dead Zone**.
 
 ```js
-try { console.log(b); } catch (e) { console.log(e.name); } // 'ReferenceError'
+try {
+  console.log(b);
+} catch (e) {
+  console.log(e.name);
+} // 'ReferenceError'
 let b = 2;
 console.log(b); // 2 - the TDZ ended at the declaration line
 ```
@@ -536,28 +584,33 @@ Before ES6, every variable lived in an **object environment record**: a `var` at
 
 This is the part that usually gets hand-waved, so here it is in one table. There is no single thing called "the environment": there are several kinds of **environment record**, and each kind is used in a specific place.
 
-| Record | Where it is used | What it holds |
-| --- | --- | --- |
-| **Object environment record** | the global scope, and `with` | a real object: each of its properties is a binding, so writing the name writes the property |
-| **Declarative environment record** | blocks, function bodies, `catch` parameters | a plain name-to-value map that nothing outside can see |
-| **Function environment record** | one call of one function | a declarative record plus `[[ThisValue]]`, `[[NewTarget]]` and the function object itself |
-| **Global environment record** | the global scope | a **composite**: an object record for `var` and a declarative record for `let` |
-| **Module environment record** | the top level of an ES module | the module's own bindings, declarative |
+| Record                             | Where it is used                            | What it holds                                                                               |
+| ---------------------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| **Object environment record**      | the global scope, and `with`                | a real object: each of its properties is a binding, so writing the name writes the property |
+| **Declarative environment record** | blocks, function bodies, `catch` parameters | a plain name-to-value map that nothing outside can see                                      |
+| **Function environment record**    | one call of one function                    | a declarative record plus `[[ThisValue]]`, `[[NewTarget]]` and the function object itself   |
+| **Global environment record**      | the global scope                            | a **composite**: an object record for `var` and a declarative record for `let`              |
+| **Module environment record**      | the top level of an ES module               | the module's own bindings, declarative                                                      |
 
 The composite one answers a question people ask constantly: why does `var x` become `globalThis.x` while `let x` does not? Because the global environment is **two records stacked**, and `var` goes to the object half while `let` goes to the declarative half. (Inside a Node module or an ES module the top level is not the global scope at all, so neither one becomes a `globalThis` property.)
 
 `var` versus `let` inside a function is the same split at a smaller scale. The **variable environment** is where `var` and function declarations go; the **lexical environment** is where `let`, `const` and `class` go. In most execution contexts those two are literally the same record. They separate exactly where a block opens its own scope: a `for` head with `let`, or a `catch` parameter.
 
 ```js
-var e = 'outer';
-try { throw new Error('inner'); } catch (e) {
-  console.log(e.message);        // 'inner' - the catch parameter has its own record
+var e = "outer";
+try {
+  throw new Error("inner");
+} catch (e) {
+  console.log(e.message); // 'inner' - the catch parameter has its own record
 }
-console.log(e);                  // 'outer' - the var was never touched
+console.log(e); // 'outer' - the var was never touched
 
-let shadow = 'outer';
-{ let shadow = 'inner'; console.log(shadow); }   // 'inner'
-console.log(shadow);                             // 'outer'
+let shadow = "outer";
+{
+  let shadow = "inner";
+  console.log(shadow);
+} // 'inner'
+console.log(shadow); // 'outer'
 ```
 
 The short version: **one record per scope, the kind of record depends on the kind of scope, and `this` lives on the function record instead of in the name map.**
@@ -568,7 +621,7 @@ Every environment record carries an internal link, `[[OuterEnv]]`, pointing at t
 
 ```js
 function a() {
-  const inA = 'A';
+  const inA = "A";
   function b() {
     // nothing called inA here, so the lookup walks out to a's environment
     return inA;
@@ -588,35 +641,50 @@ The word gets used for two mechanisms that have nothing in common except the sha
 
 **Prototype inheritance.** An object's `[[Prototype]]` link lets it reach another object's properties. It is a chain of **objects**, it is consulted at **read time**, and it resolves **properties**.
 
-| | Scope chain | Prototype chain |
-| --- | --- | --- |
-| the link | `[[OuterEnv]]` on an environment record | `[[Prototype]]` on an object |
-| a chain of | environments | objects |
-| resolves | names (variables) | properties (keys) |
-| decided by | where the code was written | where the object was created, changeable at runtime |
+|            | Scope chain                             | Prototype chain                                     |
+| ---------- | --------------------------------------- | --------------------------------------------------- |
+| the link   | `[[OuterEnv]]` on an environment record | `[[Prototype]]` on an object                        |
+| a chain of | environments                            | objects                                             |
+| resolves   | names (variables)                       | properties (keys)                                   |
+| decided by | where the code was written              | where the object was created, changeable at runtime |
 
 ```js
-'use strict';
+"use strict";
 
 // scope chain: a name, found by walking outward
-const outer = 'outer';
-function show() { return outer; }
-console.log(show());                     // 'outer'
+const outer = "outer";
+function show() {
+  return outer;
+}
+console.log(show()); // 'outer'
 
 // prototype chain: a property, found by walking up
-const animal = { speak() { return 'sound'; } };
+const animal = {
+  speak() {
+    return "sound";
+  },
+};
 const dog = Object.create(animal);
-console.log(dog.speak());                // 'sound'
-console.log('speak' in dog);             // true - `in` follows the chain
-console.log(Object.hasOwn(dog, 'speak'));// false - dog does not own it
+console.log(dog.speak()); // 'sound'
+console.log("speak" in dog); // true - `in` follows the chain
+console.log(Object.hasOwn(dog, "speak")); // false - dog does not own it
 ```
 
 And the proof that `this` belongs to neither chain:
 
 ```js
-const obj = { name: 'obj', method() { return this.name; } };
+const obj = {
+  name: "obj",
+  method() {
+    return this.name;
+  },
+};
 const detached = obj.method;
-try { detached(); } catch (e) { console.log(e.name); }  // 'TypeError'
+try {
+  detached();
+} catch (e) {
+  console.log(e.name);
+} // 'TypeError'
 ```
 
 `detached` was written inside `obj`, and it can still reach `obj` by name through the scope chain. It cannot reach `obj` through `this`, because `this` is set by the call and `detached()` has no receiver.
@@ -638,12 +706,12 @@ The title of this section contains the word **lexical**, and it is the word peop
 The **scope chain** is the list of environments from the current one up to the global one. A lookup walks **upward only**. If it reaches the top without finding the name, you get `ReferenceError`.
 
 ```js
-const globalValue = 'global';
+const globalValue = "global";
 
 function outer() {
-  const outerValue = 'outer';
+  const outerValue = "outer";
   function inner() {
-    return [globalValue, outerValue, typeof innerValue].join(' / ');
+    return [globalValue, outerValue, typeof innerValue].join(" / ");
   }
   return inner();
 }
@@ -652,24 +720,29 @@ console.log(outer()); // 'global / outer / undefined'
 
 ### What "lexical" actually means
 
-**Lexical** comes from *lexicon*: the words of a language. In programming it means **related to the text of the source code itself**.
+**Lexical** comes from _lexicon_: the words of a language. In programming it means **related to the text of the source code itself**.
 
 So **lexical scope** means the scope is decided by where the code is **written**, at parse time, by reading the text. The alternative is **dynamic scope**, where the scope would be decided by who **calls** the function, at run time. JavaScript is lexically scoped, and that single decision explains almost everything else in this section:
 
-| Phrase | What the word is doing |
-| --- | --- |
-| lexical scope | the scope comes from the source text, not the call site |
-| lexical environment | the record holding the variables of one lexical scope |
-| lexical `this` | `this` comes from where the arrow was written, not from the call |
+| Phrase              | What the word is doing                                           |
+| ------------------- | ---------------------------------------------------------------- |
+| lexical scope       | the scope comes from the source text, not the call site          |
+| lexical environment | the record holding the variables of one lexical scope            |
+| lexical `this`      | `this` comes from where the arrow was written, not from the call |
 | lexical declaration | `let`, `const`, `class`: block-scoped, hoisted but uninitialised |
 
 The cleanest proof is a function reading a variable it never received, purely because of where it was written:
 
 ```js
-const outer = 'outer';
-function show() { return outer; }
-function caller() { const outer = 'shadowed'; return show(); }
-console.log(caller());   // 'outer'
+const outer = "outer";
+function show() {
+  return outer;
+}
+function caller() {
+  const outer = "shadowed";
+  return show();
+}
+console.log(caller()); // 'outer'
 ```
 
 `show` was written next to `outer`, so it reads that one. If JavaScript were dynamically scoped, it would have read the `outer` inside `caller`.
@@ -684,7 +757,7 @@ function makeCounter() {
 const first = makeCounter();
 const second = makeCounter();
 console.log(first(), first(), first()); // 1 2 3
-console.log(second());                  // 1 - a separate closure
+console.log(second()); // 1 - a separate closure
 ```
 
 `var` and `let` behave differently inside a loop, for the same reason:
@@ -693,12 +766,12 @@ console.log(second());                  // 1 - a separate closure
 function withVar() {
   const fns = [];
   for (var i = 0; i < 3; i++) fns.push(() => i);
-  return fns.map(f => f());
+  return fns.map((f) => f());
 }
 function withLet() {
   const fns = [];
   for (let i = 0; i < 3; i++) fns.push(() => i);
-  return fns.map(f => f());
+  return fns.map((f) => f());
 }
 console.log(withVar()); // [ 3, 3, 3 ] - one binding, shared
 console.log(withLet()); // [ 0, 1, 2 ] - one binding per iteration
@@ -719,7 +792,7 @@ Two consequences follow directly:
 function makeReader() {
   let value = 1;
   const read = () => value;
-  value = 2;                 // written after the closure was created
+  value = 2; // written after the closure was created
   return read;
 }
 console.log(makeReader()()); // 2 - it reads the binding, not a snapshot
@@ -737,11 +810,13 @@ Before `let`, the fix was an extra function call, because a function call is wha
 function withIife() {
   const fns = [];
   for (var i = 0; i < 3; i++) {
-    fns.push((function (captured) {
-      return () => captured;
-    })(i));
+    fns.push(
+      (function (captured) {
+        return () => captured;
+      })(i),
+    );
   }
-  return fns.map(f => f());
+  return fns.map((f) => f());
 }
 console.log(withIife()); // [ 0, 1, 2 ]
 ```
@@ -758,17 +833,21 @@ The module pattern predates `class` by years and it is still the most common way
 
 ```js
 const counter = (() => {
-  let count = 0;                        // not reachable from outside
+  let count = 0; // not reachable from outside
   return {
-    increment() { return ++count; },
-    get value() { return count; }
+    increment() {
+      return ++count;
+    },
+    get value() {
+      return count;
+    },
   };
 })();
 
 counter.increment();
 counter.increment();
-console.log(counter.value);             // 2
-console.log('count' in counter);        // false
+console.log(counter.value); // 2
+console.log("count" in counter); // false
 ```
 
 `#private` fields in a class are the newer syntax for the same intent. The mechanism underneath is still a scope that nothing outside can reach.
@@ -799,23 +878,32 @@ Three steps: **allocate**, **use**, **release**.
 
 `this` is a special variable pointing at the object the current code is working for. Every execution context has one, and **how the function was called** decides what it is.
 
-| How it is called | What `this` is |
-| --- | --- |
-| `obj.method()` | `obj` |
-| plain `fn()` in sloppy mode | the global object |
-| plain `fn()` in strict mode | `undefined` |
-| `fn.call(x)` / `fn.apply(x)` / `fn.bind(x)` | `x` |
-| `new Fn()` | the new object being created |
-| arrow function | no `this` of its own: it inherits from where it was written |
+| How it is called                            | What `this` is                                              |
+| ------------------------------------------- | ----------------------------------------------------------- |
+| `obj.method()`                              | `obj`                                                       |
+| plain `fn()` in sloppy mode                 | the global object                                           |
+| plain `fn()` in strict mode                 | `undefined`                                                 |
+| `fn.call(x)` / `fn.apply(x)` / `fn.bind(x)` | `x`                                                         |
+| `new Fn()`                                  | the new object being created                                |
+| arrow function                              | no `this` of its own: it inherits from where it was written |
 
 ```js
-'use strict';
-const obj = { name: 'obj', regular() { return this.name; } };
+"use strict";
+const obj = {
+  name: "obj",
+  regular() {
+    return this.name;
+  },
+};
 
-console.log(obj.regular());              // 'obj'
+console.log(obj.regular()); // 'obj'
 const detached = obj.regular;
-try { detached(); } catch (e) { console.log(e.name); }  // 'TypeError'
-console.log(obj.regular.call({ name: 'other' }));       // 'other'
+try {
+  detached();
+} catch (e) {
+  console.log(e.name);
+} // 'TypeError'
+console.log(obj.regular.call({ name: "other" })); // 'other'
 ```
 
 An arrow exists precisely because the old workaround was ugly:
@@ -823,7 +911,9 @@ An arrow exists precisely because the old workaround was ugly:
 ```js
 // before: keep a reference to the outer this
 const self = this;
-setTimeout(function () { console.log(self.value); }, 0);
+setTimeout(function () {
+  console.log(self.value);
+}, 0);
 
 // after
 setTimeout(() => console.log(this.value), 0);
@@ -832,18 +922,30 @@ setTimeout(() => console.log(this.value), 0);
 That is what **lexical `this`** means: the arrow does not take `this` from how it is called, it takes the `this` of the place it was written. It has no `this` binding of its own, so there is nothing for `call`, `apply` or `bind` to override.
 
 ```js
-'use strict';
+"use strict";
 const counter = {
   count: 0,
-  broken() { let seen; [1].map(function () { seen = this; }); return seen; },
-  fixed()  { let seen; [1].map(() => { seen = this; }); return seen; }
+  broken() {
+    let seen;
+    [1].map(function () {
+      seen = this;
+    });
+    return seen;
+  },
+  fixed() {
+    let seen;
+    [1].map(() => {
+      seen = this;
+    });
+    return seen;
+  },
 };
-console.log(counter.broken() === undefined);   // true  - a regular function gets its own this
-console.log(counter.fixed() === counter);      // true  - the arrow keeps the method's this
+console.log(counter.broken() === undefined); // true  - a regular function gets its own this
+console.log(counter.fixed() === counter); // true  - the arrow keeps the method's this
 
 const obj = { n: 1 };
 const arrow = () => obj.n;
-console.log(arrow.call({ n: 2 }));             // 1 - call cannot rebind an arrow
+console.log(arrow.call({ n: 2 })); // 1 - call cannot rebind an arrow
 ```
 
 `arguments` is the older cousin: an array-**like** object holding the arguments of a regular function. It has `length` and indexes, but it is not an array, because it does not inherit from `Array.prototype`.
@@ -852,7 +954,7 @@ console.log(arrow.call({ n: 2 }));             // 1 - call cannot rebind an arro
 function list() {
   return [Array.isArray(arguments), arguments.length, typeof arguments.map];
 }
-console.log(list('a', 'b', 'c')); // [ false, 3, 'undefined' ]
+console.log(list("a", "b", "c")); // [ false, 3, 'undefined' ]
 ```
 
 Arrow functions have neither `this` nor `arguments` of their own.
@@ -871,11 +973,11 @@ There are **two** queues, not one.
 After every task, the engine drains the microtask queue **until it is empty**, including microtasks queued while draining. Nothing else runs in between: no timer, no render, no input. The whole train leaves the station before anything else moves.
 
 ```js
-console.log('1 sync');
-setTimeout(() => console.log('5 setTimeout 0'), 0);
-Promise.resolve().then(() => console.log('3 promise'));
-queueMicrotask(() => console.log('4 queueMicrotask'));
-console.log('2 sync end');
+console.log("1 sync");
+setTimeout(() => console.log("5 setTimeout 0"), 0);
+Promise.resolve().then(() => console.log("3 promise"));
+queueMicrotask(() => console.log("4 queueMicrotask"));
+console.log("2 sync end");
 
 // 1, 2, 3, 4, 5
 ```
@@ -897,16 +999,16 @@ Three answers, from the plain one to the technical one.
 And the cost is the same property seen from the other side: no yield means no escape. A microtask that keeps queueing microtasks never lets the queue empty, and rendering, timers and input all stop.
 
 ```js
-let state = { clicks: 0, label: 'idle' };
+let state = { clicks: 0, label: "idle" };
 
 state = { ...state, clicks: 1 };
 Promise.resolve().then(() => {
-  state = { ...state, label: 'updated in the microtask' };
-  console.log('3 microtask set the label');
+  state = { ...state, label: "updated in the microtask" };
+  console.log("3 microtask set the label");
 });
-setTimeout(() => console.log('4 timer saw label =', state.label), 0);
-console.log('1 handler finished, label =', state.label);
-console.log('2 sync after the handler');
+setTimeout(() => console.log("4 timer saw label =", state.label), 0);
+console.log("1 handler finished, label =", state.label);
+console.log("2 sync after the handler");
 
 // 1, 2, 3, then 4 sees the finished state
 ```
@@ -918,11 +1020,14 @@ The last line is the argument: by the time any other task observes the app, the 
 ```js
 let count = 0;
 let timerFired = false;
-setTimeout(() => { timerFired = true; }, 0);
+setTimeout(() => {
+  timerFired = true;
+}, 0);
 
 function spin() {
   if (++count < 200000) Promise.resolve().then(spin);
-  else console.log('stopped after', count, 'microtasks, timer fired?', timerFired);
+  else
+    console.log("stopped after", count, "microtasks, timer fired?", timerFired);
 }
 Promise.resolve().then(spin);
 
@@ -951,12 +1056,12 @@ Questions that came up while writing this, answered short. Each one points to th
 
 ### What I changed my mind about
 
-| What I used to say | What I say now | Settled by |
-| --- | --- | --- |
-| "the most used thing in JS is `class`" | the library layer is class-based, the application layer in React and Vue 3 is function-based, and Angular is the exception | [MDN — Classes](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Classes) |
-| "encapsulation does abstraction and makes a public API" | abstraction is the goal, encapsulation is the mechanism, the public API is the result | [MDN — Private elements](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Classes/Private_elements) |
-| "the stack" for both things | **the stack** is memory, **the call stack** is control | [MDN — Execution model](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model) |
-| "pass by reference" | always pass by value; for an object the value copied is the reference, which is called **call by sharing** | [MDN — Functions](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Functions) |
+| What I used to say                                      | What I say now                                                                                                             | Settled by                                                                                                           |
+| ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| "the most used thing in JS is `class`"                  | the library layer is class-based, the application layer in React and Vue 3 is function-based, and Angular is the exception | [MDN — Classes](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Classes)                           |
+| "encapsulation does abstraction and makes a public API" | abstraction is the goal, encapsulation is the mechanism, the public API is the result                                      | [MDN — Private elements](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Classes/Private_elements) |
+| "the stack" for both things                             | **the stack** is memory, **the call stack** is control                                                                     | [MDN — Execution model](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model)           |
+| "pass by reference"                                     | always pass by value; for an object the value copied is the reference, which is called **call by sharing**                 | [MDN — Functions](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Functions)                           |
 
 ### What is my opinion, not a fact
 
