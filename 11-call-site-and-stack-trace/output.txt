@@ -1,0 +1,7 @@
+1 first three frames, top first: trace <- c <- b
+2 the top frame is where it was captured: trace
+3 from first() : trace <- whereAmI <- first
+4 from second(): trace <- whereAmI <- second
+5 read from deeper(), still points at the capture: later
+6 frames kept with Error.stackTraceLimit = 2: 2
+7 a frame is file:line:column -> true
