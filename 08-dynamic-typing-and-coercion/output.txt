@@ -1,0 +1,16 @@
+1 type: number
+2 same variable, new type: string
+3 null is object, a known quirk: object
+4 number + string: 11
+5 string - number: 0
+6 array + object: [object Object]
+7 empty array to number: 0
+8 empty object to number: NaN
+9 0 == "": true
+10 0 == "0": true
+11 "" == "0": false
+12 null == 0: false
+13 null == undefined: true
+14 strict on the same pair: false
+15 NaN === NaN: false Object.is: true
+16 same function, three types: number: 1 | string: a | boolean: true

@@ -1,0 +1,8 @@
+1 method call: obj
+2 detached in strict mode: TypeError
+3 call with another object: other
+4 bind keeps it: bound
+5 new: Ahmed
+6 arrow inherits: counter
+7 arguments: false / 3 / undefined
+8 arrow inside a function: object

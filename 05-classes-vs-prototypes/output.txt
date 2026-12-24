@@ -1,0 +1,9 @@
+1 inherited method: rex speaks
+2 own properties only: ["name"]
+3 is speak an own property? false
+4 Dog.prototype is the direct prototype: true
+5 Animal.prototype is one step up: true
+6 before change: hello from the prototype
+7 after change: changed on the prototype
+8 after delete: undefined
+9 array method from the chain: function true

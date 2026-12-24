@@ -1,0 +1,8 @@
+1 var before declaration: undefined
+1 var after declaration: 1
+2 call before declaration: hi from greet
+3 expression before assignment: undefined
+4 let before declaration: ReferenceError
+4 let after declaration: 2
+5 closure reading before init: ReferenceError
+5 closure reading after init: 3

@@ -1,0 +1,7 @@
+1 two counters are independent: 1 2 3 | 1
+2 reads the binding, not a snapshot: 2
+3 separate environments: 15 105
+4 var shares one binding: [ 3, 3, 3 ]  let makes one per iteration: [ 0, 1, 2 ]
+5 environment kept alive by the closure: 1000
+6 private state via closure: 2 | count reachable from outside? false
+7 chain lookup: global / outer / undefined

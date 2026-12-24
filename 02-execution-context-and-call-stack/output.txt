@@ -1,0 +1,19 @@
+global: start
+ outer: before calling inner
+  inner: its own context
+ outer: after inner returned
+global: end
+ first line sees the parameter: from the argument
+ first line sees a later var: undefined
+ after that line: assigned on its own line
+call 1: 1 call 2: 1
+outer reference walks out to a: A
+scope chain resolves a name: outer
+prototype chain resolves a property: sound | in: true | owns it: false
+detached this: TypeError
+classic script var becomes a globalThis property: true
+classic script let does not: false
+inside catch: inner
+after catch, the var is untouched: outer
+inside block: inner
+outside block: outer

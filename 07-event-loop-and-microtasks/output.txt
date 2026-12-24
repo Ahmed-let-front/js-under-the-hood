@@ -1,0 +1,9 @@
+1 sync
+2 sync end
+7 async body before await
+8 sync after calling demo
+3 promise then
+4 queueMicrotask
+9 after await
+5 setTimeout 0
+6 timeout runs after every microtask above

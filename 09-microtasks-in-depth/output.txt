@@ -1,0 +1,16 @@
+===== 01-drain-to-empty.js =====
+sync end
+microtask chain finished, log = 1 -> 2 -> 3 -> 4 -> 5
+macrotask (setTimeout 0) ran after 5 microtasks
+
+===== 02-why-microtasks.js =====
+1 handler finished, label = idle
+2 sync code after the handler
+3 microtask set the label, clicks = 1
+4 timer saw label = updated in the microtask
+
+===== 03-starvation.js =====
+stopped the chain after 200000 microtasks
+did the 0ms timer fire in the meantime? false
+that is why a self-feeding microtask can freeze a page
+

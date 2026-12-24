@@ -1,0 +1,10 @@
+1 factory   : 100 | own keys: [ 'owner', 'deposit', 'balance' ]
+2 constructor: 100 | _balance reachable from outside? true | method shared? true
+3 class     : 100 | own keys: [ 'owner' ] | typeof class: function
+4 create    : 100 | prototype is the object we passed? true
+5 class is a function, method on prototype: function true
+6 instanceof: true true
+7 extends Error: HttpError 404 not found | is Error? true | static: 500
+8 regular fn inside a method, this is undefined? true
+9 arrow inside a method, this is the object? true
+10 call cannot rebind an arrow: 1

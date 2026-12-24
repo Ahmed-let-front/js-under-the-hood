@@ -1,0 +1,8 @@
+1 primitive copy: 1 2
+2 shared object: 2 2
+3 shared array: 3 3
+4 two empty objects are not equal: false
+5 same reference is equal: true
+6 mutated from inside the function: 99
+7 reassigned inside: 0 caller still has: 99
+8 after dropping the last reference: null
