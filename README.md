@@ -317,6 +317,31 @@ console.log(add('1', '2')); // '12'
 
 You can watch that happen: `node --trace-opt --trace-deopt yourfile.js`.
 
+### What the tree actually looks like
+
+The AST is not a metaphor. This line:
+
+```js
+let total = price * 2;
+```
+
+parses into roughly this shape (simplified from the ESTree format):
+
+```
+VariableDeclaration  { kind: "let" }
+└── VariableDeclarator
+    ├── id:   Identifier      { name: "total" }
+    └── init: BinaryExpression { operator: "*" }
+              ├── left:  Identifier { name: "price" }
+              └── right: Literal    { value: 2 }
+```
+
+Four things are settled here, before anything runs: that this is a declaration, that the declared name is `total`, that the expression is a multiplication, and that the multiplication happens before the assignment, because `init` is a child of the declarator.
+
+What is **not** settled is `price`. The tree does not know its type, its value, or whether it exists. That is why the same tree can run twice and produce different results, and why a type error is a runtime event and not a parse error.
+
+The operator precedence is baked into the shape, not resolved later: `a + b * c` and `(a + b) * c` produce two different trees. That is the whole reason a parser exists instead of a list of tokens.
+
 **Sources:** [V8 — Sparkplug](https://v8.dev/blog/sparkplug), [V8 — Maglev](https://v8.dev/blog/maglev)
 
 ---
@@ -553,6 +578,25 @@ console.log(b); // 2 - the TDZ ended at the declaration line
 ```
 
 Before ES6, every variable lived in an **object environment record**: a `var` at global scope was a property of the global object, which meant it was never collected and could overwrite things it should not touch. ES6 added the **declarative environment record**: a private record the global object cannot see. That is also why `let` and `const` respect block scope while `var` does not.
+
+### How the tree builds the environment
+
+The creation phase is not a second pass over the source text. It is a walk over the tree the parser already produced, and it happens once per scope, before any statement in that scope runs.
+
+The walk does one job: for every declaration it finds in that scope, create a **binding** in the environment record and leave it without a value.
+
+- `var` declarations and function declarations go into the **variable environment**
+- `let`, `const` and `class` go into the **lexical environment**, uninitialised
+- a function declaration also gets its function object at this point, which is why `greet()` works above its own line
+- a `let` or `const` binding exists but is marked uninitialised, which is the **temporal dead zone**
+
+Then the execution phase starts, and the same tree is walked again, this time evaluating expressions and assigning values into bindings that already exist.
+
+Two consequences fall out of that, and they are the ones worth keeping:
+
+**Hoisting is not "the code moved to the top".** It is "the tree was read before the code ran". Nothing moved. The binding was created early and the assignment still happens on its own line.
+
+**The shape of the environment is the shape of the tree.** A block is a node, so a block is a scope. A function body is a node, so a function body is a scope. `var` skips block nodes because the walk records it in the nearest function scope instead.
 
 ### Which record holds what
 
